@@ -1,0 +1,7 @@
+.git
+**/__pycache__
+**/.pytest_cache
+dist
+build
+measure/work
+*.egg-info

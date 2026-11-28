@@ -1,0 +1,4 @@
+FROM alpine:3.20
+ADD https://example.com/install.sh /tmp/install.sh
+ENV API_TOKEN=tok_live_8f3a2b
+USER nobody

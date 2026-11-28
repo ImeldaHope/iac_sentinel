@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+RUN useradd --create-home app
+WORKDIR /app
+COPY . .
+USER app
+CMD ["python", "app.py"]

@@ -1,0 +1,13 @@
+{
+  "_about": "Hand check of every IaC Sentinel finding on TerraGoat 729f8da, done by reading the source line. real = the misconfiguration is actually present.",
+  "TF-001|terraform/aws/consts.tf|var.password": {"real": true, "note": "variable \"password\" has default \"Aa1234321Bb\", used as the RDS master password."},
+  "RDS-001|terraform/aws/db-app.tf|aws_db_instance.default": {"real": true, "note": "publicly_accessible = true on line 22."},
+  "SG-001|terraform/aws/ec2.tf|aws_security_group.web-node": {"real": true, "note": "ingress 22/tcp from 0.0.0.0/0; the file's own comment says so."},
+  "SG-002|terraform/aws/ec2.tf|aws_security_group.web-node": {"real": true, "note": "ingress 80/tcp from 0.0.0.0/0 on a web node. Real exposure; arguably intended for a web server, but nothing in the file says so."},
+  "S3-002|terraform/aws/ec2.tf|aws_s3_bucket.flowbucket": {"real": true, "note": "No encryption block and no aws_s3_bucket_server_side_encryption_configuration anywhere in the repo."},
+  "S3-002|terraform/aws/s3.tf|aws_s3_bucket.data": {"real": true, "note": "Comment in file: \"bucket is not encrypted\"."},
+  "S3-002|terraform/aws/s3.tf|aws_s3_bucket.financials": {"real": true, "note": "Comment in file: \"bucket is not encrypted\"."},
+  "S3-002|terraform/aws/s3.tf|aws_s3_bucket.operations": {"real": true, "note": "Comment in file: \"bucket is not encrypted\"."},
+  "S3-002|terraform/aws/s3.tf|aws_s3_bucket.data_science": {"real": true, "note": "Comment in file: \"bucket is not encrypted\"."},
+  "DK-001|terraform/aws/resources/Dockerfile|": {"real": true, "note": "Single-line Dockerfile, FROM python:3.7-slim, no USER."}
+}

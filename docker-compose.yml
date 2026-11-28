@@ -1,0 +1,50 @@
+# Everything runs in containers; nothing is installed on the host.
+#
+#   docker compose run --rm test                          # pytest
+#   docker compose run --rm sentinel scan . --no-explain  # scan $SCAN_DIR (default: this repo)
+#   docker compose up -d ollama                           # local model server
+#   docker compose run --rm sentinel scan . --ollama-url http://ollama:11434 --model llama3.2:1b
+
+services:
+  sentinel:
+    build: { context: ., target: runtime }
+    image: iac-sentinel:dev
+    working_dir: /work
+    volumes:
+      - ${SCAN_DIR:-.}:/work:ro   # read-only: the scanner never writes to your files
+    networks: [sentinel]
+
+  test:
+    build: { context: ., target: test }
+    image: iac-sentinel:test
+    environment:
+      IAC_SENTINEL_TEST_OLLAMA_URL: ${IAC_SENTINEL_TEST_OLLAMA_URL:-}
+      IAC_SENTINEL_TEST_MODEL: ${IAC_SENTINEL_TEST_MODEL:-llama3.2:1b}
+    networks: [sentinel]
+
+  measure:   # Phase 4: TerraGoat vs Checkov. Writes measure/RESULTS.md and friends.
+    build: { context: ., dockerfile: measure/Dockerfile }
+    image: iac-sentinel:measure
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+      MODEL: ${MODEL:-llama3.2:1b}
+    entrypoint: ["/measure/run.sh"]
+    volumes:
+      - ./measure/work:/data
+      - ./measure:/measure
+      - ./tests:/extra/tests:ro
+      - ./examples:/extra/examples:ro
+    depends_on: [ollama]
+    networks: [sentinel]
+
+  ollama:
+    image: ollama/ollama:0.40.16
+    environment:
+      OLLAMA_MODELS: /models
+    volumes:
+      - ${HOME}/.ollama/models:/models
+    networks: [sentinel]
+
+networks:
+  sentinel: {}
